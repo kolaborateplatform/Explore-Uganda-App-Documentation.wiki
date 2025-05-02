@@ -1,205 +1,219 @@
-# Security & Permissions
+# Security and Permissions Guide
 
-## Security Architecture Overview
+## Overview
+This document outlines the security measures and permission systems implemented in the Explore Uganda App to protect user data and ensure secure operations.
 
-```mermaid
-graph TD
-    A[Client Security] --> B[Transport Security]
-    B --> C[Backend Security]
-    C --> D[Data Security]
-    D --> E[Infrastructure Security]
-```
+## Authentication Security
 
-## Authentication System
+### User Authentication Methods
+1. **Email/Password**
+   - Strong password requirements
+   - Email verification required
+   - Rate limiting on attempts
+   - Password reset security
 
-### User Authentication Flow
-```mermaid
-sequenceDiagram
-    participant User
-    participant App
-    participant Firebase
-    participant Database
+2. **Social Authentication**
+   - Google Sign-In
+   - Apple Sign-In (iOS)
+   - OAuth 2.0 implementation
+   - Token-based authentication
 
-    User->>App: Login Request
-    App->>Firebase: Authenticate
-    Firebase-->>App: JWT Token
-    App->>Database: Access with Token
-    Database-->>App: Authorized Data
-```
-
-### Authentication Methods
-- Email/Password
-- Google Sign-In
-- Apple Sign-In (iOS)
-- Phone Number Verification
-
-### Session Management
-- JWT token-based authentication
-- Automatic token refresh
-- Secure token storage
-- Session timeout handling
+3. **Session Management**
+   - JWT token implementation
+   - Token refresh mechanism
+   - Secure session storage
+   - Auto-logout on inactivity
 
 ## Data Security
 
 ### Encryption
-- **In Transit**
-  - TLS 1.3 encryption
+- **In Transit**:
+  - TLS 1.3
   - Certificate pinning
-  - Secure websocket connections
   - HTTPS-only communication
+  - API security headers
 
-- **At Rest**
+- **At Rest**:
   - AES-256 encryption
-  - Encrypted shared preferences
   - Secure key storage
-  - Firebase encryption
+  - Encrypted shared preferences
+  - Secure file storage
 
-### Access Control
-
-#### Role-Based Access Control (RBAC)
-| Role | Permissions |
-|------|------------|
-| Admin | Full system access |
-| Moderator | Content management |
-| Service Provider | Business management |
-| Tourist | Basic app features |
-
-#### Firestore Security Rules
-```javascript
+### Data Access Controls
+```dart
+// Example Firebase Security Rules
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // User profiles
+    // User data access
     match /users/{userId} {
-      allow read: if request.auth != null;
+      allow read: if request.auth.uid == userId;
       allow write: if request.auth.uid == userId;
     }
     
-    // Public data
+    // Public data access
     match /attractions/{attractionId} {
       allow read: if true;
-      allow write: if request.auth != null && hasModeratorRole();
+      allow write: if isAdmin();
     }
   }
 }
 ```
 
-## API Security
+## User Permissions
 
-### API Protection
-- Rate limiting
-- Request validation
-- API key rotation
-- IP whitelisting
+### Role-Based Access Control
+| Role | Permissions | Access Level |
+|------|------------|--------------|
+| Admin | Full system access | System-wide |
+| Content Manager | Content management | Content only |
+| Service Provider | Service management | Own services |
+| Tourist | Basic app features | Public content |
+| Investor | Investment features | Investment data |
 
-### Third-Party API Security
-- Secure key management
-- Access token rotation
-- Scope limitation
-- Request auditing
+### Permission Levels
+1. **Read Permissions**
+   - Public content
+   - Private user data
+   - Protected content
 
-## Device Security
+2. **Write Permissions**
+   - Content creation
+   - Data modification
+   - Review submission
 
-### Mobile Security
-- Biometric authentication
-- App data encryption
-- Secure key storage
-- Screenshot prevention
-- Root/Jailbreak detection
+3. **Special Permissions**
+   - Admin operations
+   - Moderation actions
+   - System settings
 
-### Local Storage Security
-- Encrypted shared preferences
-- Secure file storage
-- Cache security
-- Temporary file handling
+## App Permissions
 
-## Monitoring & Compliance
+### Android Permissions
+```xml
+<manifest>
+    <!-- Location Permissions -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    
+    <!-- Storage Permissions -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    
+    <!-- Network Permissions -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    
+    <!-- Camera Permissions -->
+    <uses-permission android:name="android.permission.CAMERA" />
+</manifest>
+```
 
-### Security Monitoring
-- Real-time threat detection
-- Automated security scanning
-- Vulnerability assessment
-- Penetration testing
+### iOS Permissions
+```plist
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>Location access is required to show nearby attractions and provide directions</string>
 
-### Compliance
+<key>NSCameraUsageDescription</key>
+<string>Camera access is required to take photos for reviews and profile pictures</string>
+
+<key>NSPhotoLibraryUsageDescription</key>
+<string>Photo library access is required to upload images</string>
+```
+
+## Security Best Practices
+
+### Code Security
+1. **Input Validation**
+   - Data sanitization
+   - Type checking
+   - Size limitations
+   - Format validation
+
+2. **Output Encoding**
+   - HTML encoding
+   - URL encoding
+   - JSON encoding
+   - Special character handling
+
+3. **Error Handling**
+   - Secure error messages
+   - Error logging
+   - Debug mode control
+   - Exception handling
+
+### API Security
+1. **Authentication**
+   - API key management
+   - Token validation
+   - Request signing
+   - Rate limiting
+
+2. **Request Validation**
+   - Parameter validation
+   - Content-type checking
+   - Size limitations
+   - Origin validation
+
+## Compliance
+
+### Data Protection
 - GDPR compliance
-- Data privacy
-- User consent management
 - Data retention policies
+- User consent management
+- Privacy policy enforcement
+
+### Security Auditing
+1. **Regular Audits**
+   - Code reviews
+   - Security testing
+   - Vulnerability scanning
+   - Penetration testing
+
+2. **Monitoring**
+   - Security alerts
+   - Access logs
+   - Error tracking
+   - Performance monitoring
 
 ## Incident Response
 
-### Security Incident Handling
-1. Detection
-2. Analysis
-3. Containment
-4. Eradication
-5. Recovery
-6. Lessons Learned
+### Security Incidents
+1. **Detection**
+   - Automated monitoring
+   - User reports
+   - System alerts
+   - Manual reviews
 
-### Emergency Procedures
-- Account lockout
-- Force logout
-- Emergency notifications
-- Data recovery
+2. **Response**
+   - Incident classification
+   - Immediate actions
+   - Investigation
+   - Resolution
 
-## Best Practices Implementation
+3. **Recovery**
+   - Data recovery
+   - System restoration
+   - Security updates
+   - User notification
 
-### Code Security
-- Input validation
-- Output encoding
-- Error handling
-- Secure logging
+## Security Updates
 
-### Development Security
-- Secure code review
-- Dependency scanning
-- Static code analysis
-- Dynamic testing
+### Update Process
+1. **Planning**
+   - Risk assessment
+   - Impact analysis
+   - Update scheduling
+   - User communication
 
-## Security Configurations
+2. **Implementation**
+   - Staged rollout
+   - Testing
+   - Monitoring
+   - Rollback plan
 
-### Firebase Security
-```javascript
-{
-  "rules": {
-    ".read": "auth != null",
-    ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'"
-  }
-}
-```
-
-### API Security Headers
-```yaml
-Security Headers:
-  - X-Content-Type-Options: nosniff
-  - X-Frame-Options: DENY
-  - X-XSS-Protection: 1; mode=block
-  - Strict-Transport-Security: max-age=31536000; includeSubDomains
-  - Content-Security-Policy: default-src 'self'
-```
-
-## Regular Security Tasks
-
-### Daily
-- Log monitoring
-- Incident review
-- Access control audit
-- Backup verification
-
-### Weekly
-- Security patch review
-- User activity audit
-- Performance monitoring
-- Threat assessment
-
-### Monthly
-- Security testing
-- Policy review
-- Access recertification
-- Compliance check
-
-## Related Documentation
-- [System Overview](System-Overview)
-- [API Documentation](API-and-Integrations)
-- [Deployment Guide](Deployment-Guide) 
+3. **Verification**
+   - Security testing
+   - Performance testing
+   - User acceptance
+   - Documentation 
