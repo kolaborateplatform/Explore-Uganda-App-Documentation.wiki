@@ -1,251 +1,321 @@
 # Administrator Guide
 
+## Table of Contents
+1. [Overview](#overview)
+2. [Administrative Dashboard](#administrative-dashboard)
+3. [User Management](#user-management)
+4. [Content Management](#content-management)
+5. [System Configuration](#system-configuration)
+6. [Security Administration](#security-administration)
+7. [Monitoring & Analytics](#monitoring--analytics)
+8. [Maintenance Procedures](#maintenance-procedures)
+9. [Emergency Response](#emergency-response)
+
 ## Overview
 
-This guide provides comprehensive information for administrators managing the Explore Uganda App platform.
+The Explore Uganda App Administrator Guide provides comprehensive instructions for system administrators responsible for managing and maintaining the platform. This guide covers all aspects of administration, from user management to system maintenance.
 
-## Administrative Rights
+## Administrative Dashboard
 
-### User Management
-```mermaid
-graph TD
-    A[Admin Dashboard] --> B[User Management]
-    B --> C[Add Users]
-    B --> D[Remove Users]
-    B --> E[Modify Access]
-    B --> F[View Analytics]
+### Dashboard Access
+```dart
+// Admin Authentication
+class AdminAuth {
+  static Future<bool> authenticateAdmin(String email, String password) async {
+    try {
+      final userCredential = await FirebaseAuth.instance
+          .signInWithEmailAndPassword(email: email, password: password);
+      
+      final isAdmin = await checkAdminRole(userCredential.user!.uid);
+      return isAdmin;
+    } catch (e) {
+      logAuthError(e);
+      return false;
+    }
+  }
+}
 ```
 
-### Content Management
-- Create and update sections
-  - Deals
-  - Attractions
-  - Accommodations
-  - Investments
-- Manage location information
-- Update media content
-- Monitor user-generated content
+### Dashboard Features
+1. **Overview Panel**
+   - Active users count
+   - Content statistics
+   - System health metrics
+   - Recent activities
 
-### Feature Control
-- Enable/disable app features
-- Manage third-party integrations
-- Control access permissions
-- Configure system settings
+2. **Quick Actions**
+   - User management
+   - Content approval
+   - System settings
+   - Analytics view
 
-## Technical Access
+## User Management
 
-### Source Code Management
-```mermaid
-graph LR
-    A[Git Repository] --> B[Clone]
-    B --> C[Development]
-    C --> D[Testing]
-    D --> E[Review]
-    E --> F[Deploy]
+### User Roles and Permissions
+| Role | Access Level | Permissions |
+|------|-------------|-------------|
+| Super Admin | Full Access | All system features |
+| Content Admin | Content Management | Create, edit, delete content |
+| Moderator | Moderation | Review and approve content |
+| Support Admin | User Support | Handle user issues |
+| Analytics Admin | Analytics | View and export analytics |
+
+### User Administration
+```dart
+// User Management Functions
+class UserManagement {
+  static Future<void> createAdmin({
+    required String email,
+    required String role,
+    required Map<String, bool> permissions,
+  }) async {
+    // Implementation
+  }
+  
+  static Future<void> updateUserRole({
+    required String userId,
+    required String newRole,
+  }) async {
+    // Implementation
+  }
+  
+  static Future<void> deactivateUser(String userId) async {
+    // Implementation
+  }
+}
 ```
-
-### Development Environment
-- Repository access
-- Branch management
-- Code review process
-- Deployment procedures
 
 ## Content Management
 
-### Data Input Guidelines
-```dart
-// Example Content Structure
-class ContentItem {
-  final String title;
-  final String description;
-  final List<String> images;
-  final Map<String, dynamic> metadata;
-  final DateTime lastUpdated;
-  
-  // Content validation
-  bool validate() {
-    return title.isNotEmpty &&
-           description.isNotEmpty &&
-           images.isNotEmpty &&
-           metadata.containsKey('category');
-  }
-}
-```
+### Content Types
+1. **Attractions**
+   - Tourist sites
+   - Natural wonders
+   - Cultural locations
+   - Historical sites
 
-### Required Fields
-1. Basic Information
-   - Title
-   - Description
-   - Category
-   - Location
+2. **Events**
+   - Festivals
+   - Conferences
+   - Cultural events
+   - Sports events
 
-2. Media Content
-   - Images (minimum 1)
-   - Videos (optional)
-   - Audio guides (optional)
+3. **Services**
+   - Accommodations
+   - Transportation
+   - Tour guides
+   - Restaurants
 
-3. Contact Details
-   - Phone numbers
-   - Email addresses
-   - Website links
-   - Social media
+4. **Investment Opportunities**
+   - Tourism projects
+   - Property developments
+   - Business ventures
+   - Partnership opportunities
 
-4. Additional Information
-   - Operating hours
-   - Pricing details
-   - Special requirements
-   - Accessibility information
-
-## Quality Control
-
-### Content Verification
-1. Accuracy Check
-   - Information verification
-   - Location accuracy
-   - Contact details validation
-   - Price verification
-
-2. Media Quality
-   - Image resolution
-   - Video quality
-   - Audio clarity
-   - File format compliance
-
-3. Legal Compliance
-   - Copyright verification
-   - Terms compliance
-   - Privacy requirements
-   - Local regulations
-
-## System Maintenance
-
-### Regular Tasks
+### Content Workflow
 ```mermaid
 graph TD
-    A[System Maintenance] --> B[Daily Tasks]
-    A --> C[Weekly Tasks]
-    A --> D[Monthly Tasks]
-    
-    B --> B1[Log Review]
-    B --> B2[Backup Check]
-    
-    C --> C1[Performance Analysis]
-    C --> C2[Security Audit]
-    
-    D --> D1[Full Backup]
-    D --> D2[System Updates]
+    A[Content Submission] --> B[Auto Validation]
+    B --> C[Manual Review]
+    C --> D[Approval/Rejection]
+    D --> E[Publication]
+    E --> F[Monitoring]
 ```
 
-### Backup Procedures
-1. Database Backup
-   - Daily incremental
-   - Weekly full backup
-   - Monthly archive
-   - Verification process
+### Media Guidelines
+```yaml
+Images:
+  - Minimum Resolution: 1920x1080
+  - Maximum Size: 5MB
+  - Formats: JPG, PNG
+  - Required: 3-10 images per item
 
-2. Media Backup
-   - Image storage
-   - Video content
-   - Document archives
-   - User uploads
+Videos:
+  - Maximum Duration: 3 minutes
+  - Maximum Size: 100MB
+  - Format: MP4
+  - Optional
+```
 
-## Security Management
+## System Configuration
 
-### Access Control
+### Environment Settings
 ```dart
-// Example Access Control Implementation
-class AccessControl {
-  final String role;
-  final List<String> permissions;
+// System Configuration
+class SystemConfig {
+  static const Map<String, dynamic> settings = {
+    'maxUploadSize': 5 * 1024 * 1024, // 5MB
+    'supportedLanguages': ['en', 'sw', 'fr'],
+    'defaultCurrency': 'UGX',
+    'timeZone': 'Africa/Kampala',
+  };
   
-  bool hasPermission(String action) {
-    return permissions.contains(action);
-  }
-  
-  bool isAdmin() {
-    return role == 'admin';
-  }
-  
-  bool canModifyContent(String contentType) {
-    return isAdmin() || hasPermission('modify_$contentType');
+  static Future<void> updateConfig(String key, dynamic value) async {
+    // Implementation
   }
 }
 ```
+
+### Integration Management
+1. **API Configuration**
+   - Endpoint management
+   - Authentication setup
+   - Rate limiting
+   - Error handling
+
+2. **Third-Party Services**
+   - Payment gateways
+   - Maps integration
+   - Analytics services
+   - Push notifications
+
+## Security Administration
 
 ### Security Protocols
-1. User Authentication
-   - Multi-factor authentication
+1. **Access Control**
+   - Role-based access
+   - IP whitelisting
    - Session management
-   - Access logging
-   - Security alerts
+   - 2FA enforcement
 
-2. Data Protection
+2. **Data Protection**
    - Encryption standards
-   - Data handling
+   - Backup procedures
    - Privacy compliance
-   - Security audits
+   - Audit logging
 
-## Performance Monitoring
-
-### Analytics Dashboard
-- User engagement metrics
-- Content performance
-- System health
-- Error tracking
-
-### Reporting Tools
-- Usage statistics
-- Error reports
-- Performance metrics
-- User feedback
-
-## Training Resources
-
-### Documentation
-1. Technical Guides
-   - System architecture
-   - Code documentation
-   - API references
-   - Integration guides
-
-2. Process Documentation
-   - Workflow guides
-   - Best practices
-   - Standard procedures
-   - Troubleshooting
-
-### Support Resources
-- Training materials
-- Video tutorials
-- Knowledge base
-- Support contacts
-
-## Emergency Procedures
-
-### Incident Response
-```mermaid
-graph TD
-    A[Incident Detection] --> B[Assessment]
-    B --> C[Containment]
-    C --> D[Resolution]
-    D --> E[Recovery]
-    E --> F[Documentation]
+### Security Monitoring
+```dart
+// Security Monitoring
+class SecurityMonitor {
+  static Future<void> monitorUserActivity(String userId) async {
+    // Implementation
+  }
+  
+  static Future<void> trackSystemAccess() async {
+    // Implementation
+  }
+  
+  static Future<void> auditContentChanges() async {
+    // Implementation
+  }
+}
 ```
 
-### Recovery Procedures
-1. System Recovery
-   - Backup restoration
-   - Service recovery
-   - Data verification
-   - System validation
+## Monitoring & Analytics
 
-2. Communication Plan
-   - User notifications
-   - Team coordination
-   - Status updates
-   - Post-incident review
+### Performance Metrics
+1. **System Performance**
+   - Response times
+   - Error rates
+   - Resource usage
+   - API performance
 
-## Related Documentation
-- [System Overview](System-Overview)
-- [Security & Permissions](Security-and-Permissions)
-- [API Documentation](API-and-Integrations) 
+2. **User Analytics**
+   - Active users
+   - User engagement
+   - Feature usage
+   - Conversion rates
+
+### Reporting Tools
+```dart
+// Analytics Reporting
+class AnalyticsReporting {
+  static Future<Report> generateUsageReport({
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    // Implementation
+  }
+  
+  static Future<void> scheduleReport(ReportConfig config) async {
+    // Implementation
+  }
+}
+```
+
+## Maintenance Procedures
+
+### Regular Maintenance
+1. **Daily Tasks**
+   - Log review
+   - Backup verification
+   - Error monitoring
+   - Performance check
+
+2. **Weekly Tasks**
+   - Security audit
+   - Content review
+   - User feedback review
+   - System updates
+
+3. **Monthly Tasks**
+   - Full backup
+   - Performance optimization
+   - Security assessment
+   - Documentation update
+
+### Backup Procedures
+```dart
+// Backup Management
+class BackupManager {
+  static Future<void> performBackup(BackupType type) async {
+    // Implementation
+  }
+  
+  static Future<void> verifyBackup(String backupId) async {
+    // Implementation
+  }
+  
+  static Future<void> restoreFromBackup(String backupId) async {
+    // Implementation
+  }
+}
+```
+
+## Emergency Response
+
+### Incident Management
+1. **Detection**
+   - Automated monitoring
+   - User reports
+   - System alerts
+   - Manual checks
+
+2. **Response**
+   - Initial assessment
+   - Containment measures
+   - Resolution steps
+   - Recovery procedures
+
+### Communication Protocol
+```dart
+// Emergency Communication
+class EmergencyProtocol {
+  static Future<void> notifyAdmins(Emergency emergency) async {
+    // Implementation
+  }
+  
+  static Future<void> updateUsers(EmergencyUpdate update) async {
+    // Implementation
+  }
+  
+  static Future<void> documentIncident(Incident incident) async {
+    // Implementation
+  }
+}
+```
+
+## Support Resources
+
+### Documentation
+- [Technical Documentation](Technical-Documentation)
+- [API Documentation](API-and-Integrations)
+- [Security Guide](Security-and-Permissions)
+- [Deployment Guide](Deployment-Guide)
+
+### Contact Information
+- Technical Support: tech.support@exploreuganda.app
+- Emergency Contact: +256 XXX XXX XXX
+- Security Team: security@exploreuganda.app
+- Admin Support: admin.support@exploreuganda.app 
