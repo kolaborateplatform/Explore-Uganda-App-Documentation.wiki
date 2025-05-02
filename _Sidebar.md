@@ -1,46 +1,42 @@
-# Navigation
+# Explore Uganda App Documentation
 
 ## Getting Started
 - [Home](Home)
-- [About Explore Uganda](Home#about-explore-uganda-app)
-- [Quick Start Guide](Home#quick-start)
-
-## User Documentation
-- [User Guide](User-Guide)
-- [FAQ](FAQ)
-- [Troubleshooting](Troubleshooting)
-
-## Technical Documentation
 - [System Overview](System-Overview)
 - [Technology Stack](Technology-Stack)
-- [Modules Breakdown](Modules-Breakdown)
-- [Data Flow & User Journey](Data-Flow-and-User-Journey)
-- [API & Integrations](API-and-Integrations)
-- [Security & Permissions](Security-and-Permissions)
+
+## User Guides
+- [User Guide](User-Guide)
+- [Administrator Guide](Administrator-Guide)
+- [Content Management](Content-Management)
 
 ## Developer Resources
-- [Development Guide](Development-Guide)
-  - [Environment Setup](Development-Guide#development-environment-setup)
-  - [Project Structure](Development-Guide#project-structure)
-  - [Testing Guide](Development-Guide#testing)
-  - [Deployment](Development-Guide#deployment)
+- [Developer Guide](Developer-Guide)
+- [Environment Setup](Environment-Setup)
+- [Project Structure](Project-Structure)
+- [Testing Guide](Testing-Guide)
+- [Deployment Guide](Deployment-Guide)
 
-## Administrator Resources
-- [Administrator Guide](Administrator-Guide)
-  - [User Management](Administrator-Guide#user-management)
-  - [Content Management](Administrator-Guide#content-management)
-  - [System Maintenance](Administrator-Guide#system-maintenance)
+## API & Integration
+- [API Documentation](API-and-Integrations)
+- [Security and Permissions](Security-and-Permissions)
 
-## Features
-- [Authentication](Modules-Breakdown#authentication-module)
-- [Maps & Location](Modules-Breakdown#location-services-module)
-- [Marketplace](Modules-Breakdown#marketplace-module)
-- [Events & Activities](Modules-Breakdown#data-management-module)
+## Legal Documents
+- [Terms of Service](Terms-of-Service)
+- [Privacy Policy](Privacy-Policy)
+- [License](LICENSE)
 
 ## Support & Community
-- [Support Guide](Support-Guide)
+- [Contributing Guidelines](Contributing-Guidelines)
+- [FAQ](FAQ)
+- [Support](Support)
 
-## Legal
-- [Terms of Service](Terms)
-- [Privacy Policy](Privacy)
-- [License](License) 
+## Additional Resources
+- [Changelog](Changelog)
+- [Roadmap](Roadmap)
+- [Best Practices](Best-Practices)
+
+## Quick Links
+- [Report an Issue](https://github.com/explore-uganda/issues)
+- [Development Blog](https://blog.exploreuganda.app)
+- [Community Forum](https://community.exploreuganda.app) 
