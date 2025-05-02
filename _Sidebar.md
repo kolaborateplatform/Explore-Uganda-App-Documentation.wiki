@@ -24,7 +24,6 @@
   - [Project Structure](Development-Guide#project-structure)
   - [Testing Guide](Development-Guide#testing)
   - [Deployment](Development-Guide#deployment)
-  - [CI/CD](Development-Guide#cicd)
 
 ## Administrator Resources
 - [Administrator Guide](Administrator-Guide)
@@ -40,9 +39,6 @@
 
 ## Support & Community
 - [Support Guide](Support-Guide)
-- [Contributing Guidelines](Contributing-Guidelines)
-- [Report Issues](Issues)
-- [Contact Us](Contact)
 
 ## Legal
 - [Terms of Service](Terms)
