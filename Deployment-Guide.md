@@ -1,310 +1,310 @@
 # Deployment Guide
 
-## Overview
+## Table of Contents
+1. [Deployment Overview](#deployment-overview)
+2. [Environment Setup](#environment-setup)
+3. [Build Process](#build-process)
+4. [Release Management](#release-management)
+5. [Monitoring](#monitoring)
+6. [Rollback Procedures](#rollback-procedures)
 
-This guide covers the deployment process for the Explore Uganda App, including environment setup, build processes, and maintenance procedures.
+## Deployment Overview
 
+### Deployment Environments
 ```mermaid
-graph TD
-    A[Development] --> B[Testing]
-    B --> C[Staging]
-    C --> D[Production]
-    D --> E[Monitoring]
+graph LR
+    A[Development] --> B[Staging]
+    B --> C[Production]
+    
+    style A fill:#f9f,stroke:#333
+    style B fill:#bbf,stroke:#333
+    style C fill:#bfb,stroke:#333
+```
+
+### Environment Configuration
+```dart
+// lib/config/environment.dart
+enum Environment {
+  development,
+  staging,
+  production,
+}
+
+class EnvironmentConfig {
+  static const Environment environment = String.fromEnvironment(
+    'ENVIRONMENT',
+    defaultValue: 'development',
+  ) as Environment;
+  
+  static const Map<Environment, String> apiBaseUrls = {
+    Environment.development: 'https://dev-api.exploreuganda.app/v1',
+    Environment.staging: 'https://staging-api.exploreuganda.app/v1',
+    Environment.production: 'https://api.exploreuganda.app/v1',
+  };
+  
+  static const Map<Environment, String> firebaseProjects = {
+    Environment.development: 'explore-uganda-dev',
+    Environment.staging: 'explore-uganda-staging',
+    Environment.production: 'explore-uganda-prod',
+  };
+}
 ```
 
 ## Environment Setup
 
-### Prerequisites
-1. **Development Environment**
-   ```bash
-   # Required tools and versions
-   Flutter SDK: 3.x.x
-   Dart SDK: 3.x.x
-   Node.js: 16.x.x
-   Firebase CLI: Latest
-   Android Studio / Xcode
-   ```
+### Development Environment
+```bash
+# Set up development environment
+flutter pub get
+flutter pub run build_runner build
+flutter run --dart-define=ENVIRONMENT=development
+```
 
-2. **Firebase Setup**
-   ```bash
-   # Install Firebase CLI
-   npm install -g firebase-tools
-   
-   # Login to Firebase
-   firebase login
-   
-   # Initialize project
-   firebase init
-   ```
+### Staging Environment
+```bash
+# Set up staging environment
+flutter pub get
+flutter pub run build_runner build --delete-conflicting-outputs
+flutter run --dart-define=ENVIRONMENT=staging
+```
 
-3. **Environment Configuration**
-   ```dart
-   // lib/config/env.dart
-   class Environment {
-     static const environment = String.fromEnvironment('ENV', defaultValue: 'dev');
-     static const apiKey = String.fromEnvironment('API_KEY');
-     static const firebaseProjectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
-     
-     static bool get isDevelopment => environment == 'dev';
-     static bool get isProduction => environment == 'prod';
-   }
-   ```
+### Production Environment
+```bash
+# Set up production environment
+flutter pub get
+flutter pub run build_runner build --delete-conflicting-outputs
+flutter run --dart-define=ENVIRONMENT=production
+```
 
 ## Build Process
 
 ### Android Build
-```mermaid
-graph TD
-    A[Flutter Project] --> B[Update Version]
-    B --> C[Run Tests]
-    C --> D[Build APK/Bundle]
-    D --> E[Sign Release]
-    E --> F[Deploy to Store]
+```bash
+# Generate Android release
+flutter build apk --release --dart-define=ENVIRONMENT=production
+
+# Generate Android App Bundle
+flutter build appbundle --release --dart-define=ENVIRONMENT=production
 ```
-
-1. **Build Commands**
-   ```bash
-   # Development build
-   flutter build apk --debug
-   
-   # Production build
-   flutter build appbundle --release \
-     --dart-define=ENV=prod \
-     --dart-define=API_KEY=your_api_key
-   ```
-
-2. **Signing Configuration**
-   ```gradle
-   android {
-     signingConfigs {
-       release {
-         storeFile file("keystore.jks")
-         storePassword System.getenv("KEYSTORE_PASSWORD")
-         keyAlias System.getenv("KEY_ALIAS")
-         keyPassword System.getenv("KEY_PASSWORD")
-       }
-     }
-   }
-   ```
 
 ### iOS Build
-```mermaid
-graph TD
-    A[Flutter Project] --> B[Update Version]
-    B --> C[Run Tests]
-    C --> D[Build IPA]
-    D --> E[Sign with Cert]
-    E --> F[Deploy to Store]
+```bash
+# Generate iOS release
+flutter build ios --release --dart-define=ENVIRONMENT=production
+
+# Archive and upload to App Store
+xcodebuild -workspace ios/Runner.xcworkspace \
+           -scheme Runner \
+           -configuration Release \
+           -archivePath build/Runner.xcarchive \
+           archive
 ```
 
-1. **Build Commands**
-   ```bash
-   # Development build
-   flutter build ios --debug
-   
-   # Production build
-   flutter build ios --release \
-     --dart-define=ENV=prod \
-     --dart-define=API_KEY=your_api_key
-   ```
-
-2. **Signing Process**
-   - Update certificates in Apple Developer Portal
-   - Configure signing in Xcode
-   - Archive and upload to App Store Connect
-
-## Deployment Pipeline
-
-### CI/CD Setup
+### Build Configuration
 ```yaml
-# .github/workflows/main.yml
-name: CI/CD Pipeline
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+# android/app/build.gradle
+android {
+    defaultConfig {
+        applicationId "com.exploreuganda.app"
+        minSdkVersion 21
+        targetSdkVersion 33
+        versionCode flutterVersionCode.toInteger()
+        versionName flutterVersionName
+    }
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v2
-      - uses: subosito/flutter-action@v2
-      - name: Install Dependencies
-        run: flutter pub get
-      - name: Run Tests
-        run: flutter test
-      - name: Build APK
-        run: flutter build apk --release
+    signingConfigs {
+        release {
+            keyAlias keystoreProperties['keyAlias']
+            keyPassword keystoreProperties['keyPassword']
+            storeFile file(keystoreProperties['storeFile'])
+            storePassword keystoreProperties['storePassword']
+        }
+    }
+}
+
+# ios/Runner.xcodeproj/project.pbxproj
+PRODUCT_BUNDLE_IDENTIFIER = com.exploreuganda.app
+MARKETING_VERSION = 1.0.0
+CURRENT_PROJECT_VERSION = 1
 ```
 
-### Automated Testing
-```dart
-// Example Integration Test
-void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+## Release Management
 
-  group('End-to-end test', () {
-    testWidgets('Complete user journey', (tester) async {
-      await tester.pumpWidget(MyApp());
-      // Test critical paths
-    });
-  });
+### Version Control
+```dart
+// lib/config/version.dart
+class AppVersion {
+  static const String version = '1.0.0';
+  static const int buildNumber = 1;
+  
+  static String get fullVersion => '$version+$buildNumber';
 }
 ```
 
-## Server Deployment
+### Release Checklist
+1. **Pre-release**
+   - Update version numbers
+   - Run all tests
+   - Update changelog
+   - Review documentation
 
-### Firebase Configuration
-1. **Functions Deployment**
-   ```bash
-   # Deploy all functions
-   firebase deploy --only functions
-   
-   # Deploy specific function
-   firebase deploy --only functions:functionName
-   ```
+2. **Release Process**
+   - Create release branch
+   - Build release artifacts
+   - Run release tests
+   - Submit to stores
 
-2. **Security Rules**
-   ```javascript
-   // firestore.rules
-   rules_version = '2';
-   service cloud.firestore {
-     match /databases/{database}/documents {
-       match /{document=**} {
-         allow read: if true;
-         allow write: if request.auth != null;
-       }
-     }
-   }
-   ```
+3. **Post-release**
+   - Monitor crash reports
+   - Track user feedback
+   - Document issues
 
-### Database Migration
+### Store Deployment
+```yaml
+# Fastfile
+default_platform(:android)
+
+platform :android do
+  desc "Deploy to Play Store Internal Testing"
+  lane :internal do
+    upload_to_play_store(
+      track: 'internal',
+      aab: '../build/app/outputs/bundle/release/app-release.aab'
+    )
+  end
+end
+
+platform :ios do
+  desc "Deploy to TestFlight"
+  lane :beta do
+    build_ios_app(
+      workspace: "Runner.xcworkspace",
+      scheme: "Runner",
+      export_method: "app-store"
+    )
+    upload_to_testflight
+  end
+end
+```
+
+## Monitoring
+
+### Performance Monitoring
 ```dart
-// Example Migration Script
-class DatabaseMigration {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+// lib/utils/performance_monitoring.dart
+class PerformanceMonitoring {
+  static Future<void> trackStartup() async {
+    final trace = FirebasePerformance.instance.newTrace('app_start');
+    await trace.start();
+    // Measure startup time
+    await trace.stop();
+  }
   
-  Future<void> migrateData() async {
-    // Backup current data
-    await backupCollection('users');
-    
-    // Perform migration
-    final batch = _db.batch();
-    // Add migration logic
-    await batch.commit();
+  static Future<void> trackScreenLoad(String screenName) async {
+    final trace = FirebasePerformance.instance
+        .newTrace('screen_load_$screenName');
+    await trace.start();
+    // Measure screen load time
+    await trace.stop();
   }
 }
 ```
 
-## Monitoring & Maintenance
-
-### Performance Monitoring
-```mermaid
-graph TD
-    A[Firebase Analytics] --> B[User Metrics]
-    A --> C[Crash Reports]
-    A --> D[Performance]
-    B --> E[Dashboard]
-    C --> E
-    D --> E
-```
-
-### Health Checks
+### Error Tracking
 ```dart
-// Health Check Service
-class HealthCheckService {
-  Future<HealthStatus> checkSystemHealth() async {
-    final checks = await Future.wait([
-      checkDatabaseConnection(),
-      checkAPIStatus(),
-      checkStorageAccess(),
-    ]);
-    
-    return HealthStatus(
-      isHealthy: checks.every((check) => check.isHealthy),
-      details: checks,
+// lib/utils/error_tracking.dart
+class ErrorTracking {
+  static Future<void> initialize() async {
+    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
+    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterError;
+  }
+  
+  static Future<void> logError(
+    String message,
+    dynamic error,
+    StackTrace stackTrace,
+  ) async {
+    await FirebaseCrashlytics.instance.recordError(
+      error,
+      stackTrace,
+      reason: message,
     );
   }
 }
 ```
 
-## Backup & Recovery
-
-### Automated Backups
-1. **Database Backup**
-   ```bash
-   # Firestore export
-   gcloud firestore export gs://backup-bucket
-   
-   # Schedule regular backups
-   0 0 * * * gcloud firestore export gs://backup-bucket/$(date +%Y%m%d)
-   ```
-
-2. **Media Backup**
-   ```dart
-   // Media Backup Service
-   class MediaBackupService {
-     Future<void> backupMedia() async {
-       final storage = FirebaseStorage.instance;
-       final backup = BackupStorage();
-       
-       // Backup media files
-       await backup.copyFiles(storage);
-     }
-   }
-   ```
-
-## Version Management
-
-### Release Process
-```mermaid
-graph TD
-    A[Version Bump] --> B[Update Changelog]
-    B --> C[Create Release Branch]
-    C --> D[Run Tests]
-    D --> E[Build Release]
-    E --> F[Deploy]
+### Analytics
+```dart
+// lib/utils/analytics.dart
+class Analytics {
+  static Future<void> logScreenView(String screenName) async {
+    await FirebaseAnalytics.instance.logScreenView(
+      screenName: screenName,
+    );
+  }
+  
+  static Future<void> logUserAction(
+    String action,
+    Map<String, dynamic> parameters,
+  ) async {
+    await FirebaseAnalytics.instance.logEvent(
+      name: action,
+      parameters: parameters,
+    );
+  }
+}
 ```
 
-### Rollback Procedures
-1. **Quick Rollback**
-   ```bash
-   # Revert to previous version
-   git revert HEAD
-   
-   # Force push to production
-   git push origin main --force
-   ```
+## Rollback Procedures
 
-2. **Database Rollback**
-   ```dart
-   class DatabaseRollback {
-     Future<void> rollbackToVersion(String version) async {
-       final backup = await loadBackup(version);
-       await restoreFromBackup(backup);
-     }
-   }
-   ```
+### Emergency Rollback
+```bash
+# Revert to previous version
+git checkout release/1.0.0
 
-## Security Measures
+# Build emergency fix
+flutter build apk --release --dart-define=ENVIRONMENT=production
 
-### Security Checklist
-1. **Pre-deployment**
-   - Code security scan
-   - Dependency check
-   - API key rotation
-   - SSL certificate verification
+# Deploy emergency version
+fastlane android deploy
+```
 
-2. **Post-deployment**
-   - Security monitoring
-   - Access log review
-   - Vulnerability scanning
-   - Performance analysis
+### Rollback Steps
+1. **Identify Issue**
+   - Monitor crash reports
+   - Check user feedback
+   - Verify error logs
+
+2. **Decision Making**
+   - Assess impact
+   - Evaluate options
+   - Plan rollback
+
+3. **Execute Rollback**
+   - Revert code
+   - Build release
+   - Deploy update
+
+4. **Post-Rollback**
+   - Verify stability
+   - Notify users
+   - Document incident
+
+### Recovery Plan
+```mermaid
+graph TD
+    A[Detect Issue] --> B[Assess Impact]
+    B --> C{Critical?}
+    C -->|Yes| D[Immediate Rollback]
+    C -->|No| E[Plan Fix]
+    D --> F[Deploy Previous Version]
+    E --> G[Deploy Fix]
+    F --> H[Monitor]
+    G --> H
+```
 
 ## Related Documentation
-- [System Overview](System-Overview)
-- [Security & Permissions](Security-and-Permissions)
-- [API Documentation](API-and-Integrations)
-- [Administrator Guide](Administrator-Guide) 
+- [Environment Setup](Environment-Setup)
+- [Testing Guide](Testing-Guide)
+- [CI/CD Guide](CICD-Guide)
+- [System Overview](System-Overview) 
