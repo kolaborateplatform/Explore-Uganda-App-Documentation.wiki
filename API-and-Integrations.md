@@ -1,281 +1,324 @@
-# API & Integrations
+# API and Integrations Documentation
 
 ## Overview
+This document details the APIs and third-party integrations used in the Explore Uganda App, including authentication, endpoints, and implementation guidelines.
 
-The Explore Uganda App integrates with various APIs and services to provide a comprehensive tourism and investment platform.
+## API Architecture
 
-```mermaid
-graph TD
-    A[Explore Uganda App] --> B[Firebase Services]
-    A --> C[Google Maps Platform]
-    A --> D[Payment Gateways]
-    A --> E[External APIs]
-    
-    B --> B1[Authentication]
-    B --> B2[Cloud Firestore]
-    B --> B3[Cloud Functions]
-    B --> B4[Analytics]
-    
-    C --> C1[Maps SDK]
-    C --> C2[Places API]
-    C --> C3[Directions API]
-    
-    D --> D1[Future Integration]
-    
-    E --> E1[Weather API]
-    E --> E2[Currency API]
+### Base URLs
+```yaml
+Production: https://api.exploreuganda.app/v1
+Staging: https://staging-api.exploreuganda.app/v1
+Development: https://dev-api.exploreuganda.app/v1
 ```
 
-## Firebase Services Integration
-
-### Authentication API
+### Authentication
 ```dart
-// Authentication Service Interface
-abstract class AuthenticationService {
-  Future<UserCredential> signInWithGoogle();
-  Future<UserCredential> signInWithEmailPassword(String email, String password);
-  Future<void> signOut();
-  Stream<User?> get authStateChanges;
+// Example Authentication Header
+final headers = {
+  'Authorization': 'Bearer ${userToken}',
+  'Content-Type': 'application/json',
+  'Accept': 'application/json',
+  'Api-Version': 'v1'
+};
+```
+
+## Core APIs
+
+### User Management
+```dart
+// User Endpoints
+class UserEndpoints {
+  static const String base = '/users';
+  static const String profile = '$base/profile';
+  static const String preferences = '$base/preferences';
+  static const String notifications = '$base/notifications';
 }
 
-// Implementation
-class FirebaseAuthService implements AuthenticationService {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  
-  @override
-  Future<UserCredential> signInWithGoogle() async {
-    // Google Sign-In implementation
-  }
-  
-  @override
-  Future<UserCredential> signInWithEmailPassword(
-    String email, 
-    String password
-  ) async {
-    // Email/Password Sign-In implementation
-  }
+// Example User API Call
+Future<User> getUserProfile() async {
+  final response = await dio.get(
+    UserEndpoints.profile,
+    options: Options(headers: headers),
+  );
+  return User.fromJson(response.data);
 }
 ```
 
-### Cloud Firestore API
+### Content Management
 ```dart
-// Database Service Interface
-abstract class DatabaseService {
-  Future<void> createUser(UserModel user);
-  Future<void> updateUser(String userId, Map<String, dynamic> data);
-  Stream<List<Event>> getEvents();
-  Future<List<Attraction>> getNearbyAttractions(LatLng location);
+// Content Endpoints
+class ContentEndpoints {
+  static const String attractions = '/attractions';
+  static const String events = '/events';
+  static const String services = '/services';
+  static const String investments = '/investments';
 }
 
-// Implementation
-class FirestoreService implements DatabaseService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
-  
-  @override
-  Future<void> createUser(UserModel user) async {
-    // User creation implementation
-  }
-  
-  @override
-  Stream<List<Event>> getEvents() {
-    // Events stream implementation
-  }
+// Example Content API Call
+Future<List<Attraction>> getAttractions({
+  required int page,
+  required int limit,
+  String? category,
+  String? location,
+}) async {
+  final response = await dio.get(
+    ContentEndpoints.attractions,
+    queryParameters: {
+      'page': page,
+      'limit': limit,
+      if (category != null) 'category': category,
+      if (location != null) 'location': location,
+    },
+  );
+  return (response.data['data'] as List)
+      .map((json) => Attraction.fromJson(json))
+      .toList();
 }
 ```
 
-## Google Maps Integration
+## Third-Party Integrations
 
-### Maps Configuration
+### Google Maps Integration
 ```dart
-// Maps Configuration
+// Google Maps Configuration
 class MapsConfig {
-  static const apiKey = 'YOUR_API_KEY';
-  static const defaultLocation = LatLng(0.347596, 32.582520); // Kampala
-  static const defaultZoom = 14.0;
+  static const String apiKey = 'YOUR_GOOGLE_MAPS_API_KEY';
+  static const String baseUrl = 'https://maps.googleapis.com/maps/api';
   
-  static final mapStyle = [
-    // Custom map style configuration
-  ];
+  static const Map<String, String> endpoints = {
+    'geocoding': '/geocode/json',
+    'directions': '/directions/json',
+    'places': '/place/nearbysearch/json',
+  };
+}
+
+// Example Maps Integration
+Future<List<Place>> getNearbyPlaces({
+  required double latitude,
+  required double longitude,
+  required String type,
+  int radius = 5000,
+}) async {
+  final response = await dio.get(
+    '${MapsConfig.baseUrl}${MapsConfig.endpoints['places']}',
+    queryParameters: {
+      'location': '$latitude,$longitude',
+      'radius': radius,
+      'type': type,
+      'key': MapsConfig.apiKey,
+    },
+  );
+  return Place.listFromJson(response.data['results']);
 }
 ```
 
-### Location Services
+### Payment Integrations
+
+#### Mobile Money
 ```dart
-// Location Service Interface
-abstract class LocationService {
-  Future<Position> getCurrentLocation();
-  Future<List<Place>> searchNearbyPlaces(LatLng location, String type);
-  Future<DirectionsResult> getDirections(LatLng origin, LatLng destination);
-}
-
-// Implementation
-class GoogleMapsService implements LocationService {
-  final Geolocator _geolocator = Geolocator();
+// Mobile Money Configuration
+class MobileMoneyConfig {
+  static const String baseUrl = 'https://mm-gateway.exploreuganda.app/v1';
+  static const supportedProviders = ['MTN', 'Airtel'];
   
-  @override
-  Future<Position> getCurrentLocation() async {
-    // Location implementation
-  }
-  
-  @override
-  Future<List<Place>> searchNearbyPlaces(LatLng location, String type) async {
-    // Places search implementation
-  }
-}
-```
-
-## External API Integrations
-
-### Weather API
-```dart
-// Weather Service Interface
-abstract class WeatherService {
-  Future<Weather> getCurrentWeather(LatLng location);
-  Future<List<Weather>> getForecast(LatLng location, int days);
-}
-
-// Implementation
-class WeatherAPIService implements WeatherService {
-  final String apiKey = 'YOUR_WEATHER_API_KEY';
-  final http.Client _client = http.Client();
-  
-  @override
-  Future<Weather> getCurrentWeather(LatLng location) async {
-    // Weather API implementation
+  static Future<bool> initiatePayment({
+    required String phoneNumber,
+    required double amount,
+    required String provider,
+  }) async {
+    // Implementation
   }
 }
 ```
 
-### Currency Converter API
+#### International Payments
 ```dart
-// Currency Service Interface
-abstract class CurrencyService {
-  Future<double> getExchangeRate(String from, String to);
-  Future<Map<String, double>> getAllRates(String base);
+// Stripe Integration
+class StripeService {
+  static const String publishableKey = 'YOUR_STRIPE_PUBLISHABLE_KEY';
+  
+  static Future<PaymentIntent> createPaymentIntent({
+    required String currency,
+    required int amount,
+  }) async {
+    // Implementation
+  }
 }
 
-// Implementation
-class CurrencyAPIService implements CurrencyService {
-  final String apiKey = 'YOUR_CURRENCY_API_KEY';
+// PayPal Integration
+class PayPalService {
+  static const String clientId = 'YOUR_PAYPAL_CLIENT_ID';
   
-  @override
-  Future<double> getExchangeRate(String from, String to) async {
-    // Currency API implementation
+  static Future<bool> processPayment({
+    required double amount,
+    required String currency,
+  }) async {
+    // Implementation
   }
 }
 ```
 
-## API Security
+## Firebase Integration
 
-### API Key Management
+### Firebase Configuration
 ```dart
-// API Key Manager
-class APIKeyManager {
-  static const _secureStorage = FlutterSecureStorage();
+// Firebase Setup
+final firebaseOptions = FirebaseOptions(
+  apiKey: 'YOUR_API_KEY',
+  appId: 'YOUR_APP_ID',
+  messagingSenderId: 'YOUR_SENDER_ID',
+  projectId: 'YOUR_PROJECT_ID',
+);
+
+// Initialize Firebase
+await Firebase.initializeApp(options: firebaseOptions);
+```
+
+### Cloud Functions
+```dart
+// Cloud Functions Integration
+class CloudFunctions {
+  static final functions = FirebaseFunctions.instance;
   
-  static Future<String> getAPIKey(String service) async {
-    return await _secureStorage.read(key: service) ?? '';
-  }
-  
-  static Future<void> setAPIKey(String service, String key) async {
-    await _secureStorage.write(key: service, value: key);
+  static Future<void> processBooking(BookingData data) async {
+    try {
+      await functions
+          .httpsCallable('processBooking')
+          .call(data.toJson());
+    } catch (e) {
+      // Error handling
+    }
   }
 }
 ```
 
-### Request Authentication
-```dart
-// API Client
-class APIClient {
-  final dio = Dio();
-  
-  APIClient() {
-    dio.interceptors.add(AuthInterceptor());
-  }
-}
+## Push Notifications
 
-// Auth Interceptor
-class AuthInterceptor extends Interceptor {
-  @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    // Add authentication headers
-    options.headers['Authorization'] = 'Bearer ${getToken()}';
-    super.onRequest(options, handler);
+### Firebase Cloud Messaging
+```dart
+// FCM Configuration
+class FCMConfig {
+  static final messaging = FirebaseMessaging.instance;
+  
+  static Future<void> initialize() async {
+    final settings = await messaging.requestPermission();
+    final token = await messaging.getToken();
+    
+    // Save token to backend
+    await updateFCMToken(token);
+  }
+  
+  static Future<void> handleBackgroundMessage(
+    RemoteMessage message,
+  ) async {
+    // Handle background message
   }
 }
 ```
 
 ## Error Handling
 
-### API Error Handling
+### API Error Structure
 ```dart
-// API Error Handler
-class APIError implements Exception {
+class APIError {
+  final int code;
   final String message;
-  final int? statusCode;
+  final String? details;
   
-  APIError(this.message, {this.statusCode});
+  APIError({
+    required this.code,
+    required this.message,
+    this.details,
+  });
   
-  @override
-  String toString() => 'APIError: $message (Status: $statusCode)';
+  factory APIError.fromJson(Map<String, dynamic> json) {
+    return APIError(
+      code: json['code'],
+      message: json['message'],
+      details: json['details'],
+    );
+  }
 }
+```
 
-// Error Handler Implementation
-Future<T> handleAPIError<T>(Future<T> Function() request) async {
+### Error Handling Implementation
+```dart
+Future<T> handleApiCall<T>(Future<T> Function() apiCall) async {
   try {
-    return await request();
+    return await apiCall();
   } on DioError catch (e) {
-    throw APIError(e.message, statusCode: e.response?.statusCode);
+    throw APIError(
+      code: e.response?.statusCode ?? 500,
+      message: e.response?.data['message'] ?? 'Unknown error occurred',
+      details: e.response?.data['details'],
+    );
   } catch (e) {
-    throw APIError(e.toString());
+    throw APIError(
+      code: 500,
+      message: 'Internal error occurred',
+    );
   }
 }
 ```
 
 ## Rate Limiting
 
-### Request Rate Limiting
+### API Rate Limits
 ```dart
-// Rate Limiter
-class RateLimiter {
-  final Duration timeout;
-  final int maxRequests;
-  final _timestamps = <DateTime>[];
+class RateLimits {
+  static const Map<String, int> limits = {
+    'attractions': 100,  // requests per minute
+    'events': 100,
+    'services': 100,
+    'search': 60,
+    'bookings': 30,
+  };
+}
+```
+
+## API Versioning
+
+### Version Control
+```dart
+class APIVersion {
+  static const String current = 'v1';
+  static const List<String> supported = ['v1'];
   
-  RateLimiter({
-    this.timeout = const Duration(minutes: 1),
-    this.maxRequests = 30,
-  });
-  
-  bool canMakeRequest() {
-    final now = DateTime.now();
-    _timestamps.removeWhere((stamp) => now.difference(stamp) > timeout);
-    
-    if (_timestamps.length >= maxRequests) return false;
-    
-    _timestamps.add(now);
-    return true;
+  static bool isSupported(String version) {
+    return supported.contains(version);
   }
 }
 ```
 
-## Future API Integrations
+## Testing
 
-### Planned Integrations
-- Payment Gateway API
-- Social Media APIs
-- Booking System API
-- Chat System API
-- Analytics API
+### API Testing
+```dart
+void main() {
+  group('API Integration Tests', () {
+    test('Get Attractions', () async {
+      final attractions = await getAttractions(
+        page: 1,
+        limit: 10,
+      );
+      expect(attractions, isNotEmpty);
+    });
+    
+    test('User Profile', () async {
+      final profile = await getUserProfile();
+      expect(profile, isNotNull);
+    });
+  });
+}
+```
 
-### Integration Requirements
-1. Security compliance
-2. Performance optimization
-3. Error handling
-4. Rate limiting
-5. Documentation
+## Documentation Generation
 
-## Related Documentation
-- [System Overview](System-Overview)
-- [Security & Permissions](Security-and-Permissions)
-- [Deployment Guide](Deployment-Guide) 
+### API Documentation
+```dart
+/// Generates Swagger/OpenAPI documentation
+void generateApiDocs() {
+  // Implementation
+}
+``` 
