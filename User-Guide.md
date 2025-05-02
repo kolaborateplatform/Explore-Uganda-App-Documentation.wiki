@@ -1,24 +1,37 @@
-# User Guide
+# Explore Uganda App User Guide
 
 ## Table of Contents
-- [Getting Started](#getting-started)
-- [App Navigation](#app-navigation)
-- [Core Features](#core-features)
-- [Tourist Features](#tourist-features)
-- [Investor Features](#investor-features)
-- [Service Provider Features](#service-provider-features)
-- [Settings & Preferences](#settings--preferences)
+1. [Introduction](#introduction)
+2. [Getting Started](#getting-started)
+3. [User Types](#user-types)
+4. [App Features](#app-features)
+5. [Navigation](#navigation)
+6. [Account Management](#account-management)
+7. [Troubleshooting](#troubleshooting)
+8. [Support](#support)
+
+## Introduction
+Welcome to the Explore Uganda App! This comprehensive guide will help you navigate and make the most of all features available in the application.
+
+### Purpose
+This guide provides detailed instructions for using the Explore Uganda App, whether you're a tourist, investor, or service provider.
+
+### System Requirements
+- **iOS**: Version 13.0 or later
+- **Android**: Version 8.0 (Oreo) or later
+- **Network**: 3G minimum
+- **Storage**: 100MB minimum free space
 
 ## Getting Started
 
 ### Installation
-1. **iOS Installation**
+1. **For iOS Users**:
    - Open App Store
    - Search for "Explore Uganda"
    - Tap "Get" to download
    - Open the app
 
-2. **Android Installation**
+2. **For Android Users**:
    - Open Google Play Store
    - Search for "Explore Uganda"
    - Tap "Install"
