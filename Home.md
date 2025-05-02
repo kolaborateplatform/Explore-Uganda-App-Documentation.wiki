@@ -1,75 +1,56 @@
 # Explore Uganda App Documentation
 
-![Version Badge](https://img.shields.io/badge/Version-1.5-blue)
-![Last Updated](https://img.shields.io/badge/Last%20Updated-2024-green)
+Welcome to the official documentation for the Explore Uganda App. This comprehensive guide covers everything you need to know about using, developing, and maintaining the application.
 
-Welcome to the official documentation for the Explore Uganda App. This comprehensive documentation covers everything from user guides to technical implementation details.
-
-## Documentation Structure
-
-### End-User Documentation
-- [User Guide](User-Guide) - Complete guide for app users
-- [FAQ](FAQ) - Frequently asked questions
-- [Troubleshooting](Troubleshooting) - Common issues and solutions
-
-### Technical Documentation
-- [System Overview](System-Overview) - High-level system architecture
-- [Technology Stack](Technology-Stack) - Technical components and frameworks
-- [Modules Breakdown](Modules-Breakdown) - Detailed module documentation
-- [Data Flow & User Journey](Data-Flow-and-User-Journey) - Data and user interaction flows
-- [API & Integrations](API-and-Integrations) - API documentation and integrations
-- [Security & Permissions](Security-and-Permissions) - Security implementation details
-
-### Administrative Documentation
-- [Administrator Guide](Administrator-Guide) - Guide for system administrators
-- [Content Management](Content-Management) - Content management procedures
-- [Deployment Guide](Deployment-Guide) - Deployment and maintenance
-
-## Quick Start
+## Quick Navigation
 
 ### For Users
-1. [Installation Guide](User-Guide#21-installation)
-2. [Getting Started](User-Guide#2-getting-started)
-3. [Core Features](User-Guide#5-core-features)
+- [User Guide](User-Guide) - Complete guide for tourists, investors, and service providers
+- [FAQ](FAQ) - Frequently asked questions
+- [Support Guide](Support-Guide) - How to get help and support
+- [Troubleshooting](Troubleshooting) - Common issues and solutions
 
 ### For Developers
-1. [Technology Stack](Technology-Stack)
-2. [API Documentation](API-and-Integrations)
-3. [Development Setup](Development-Guide)
+- [Technical Documentation](Technical-Documentation) - Technical details and architecture
+- [API & Integrations](API-and-Integrations) - API documentation and third-party integrations
+- [Deployment Guide](Deployment-Guide) - Deployment procedures and requirements
+- [Technology Stack](Technology-Stack) - Complete technology stack overview
 
 ### For Administrators
-1. [Admin Dashboard](Administrator-Guide#user-management)
-2. [Content Management](Administrator-Guide#content-management)
-3. [System Maintenance](Administrator-Guide#system-maintenance)
+- [Administrator Guide](Administrator-Guide) - Complete guide for system administrators
+- [Content Management](Content-Management) - Content management procedures
+- [Security & Permissions](Security-and-Permissions) - Security protocols and access management
+- [System Overview](System-Overview) - High-level system architecture and components
 
-## About Explore Uganda App
+## Latest Updates
+- Added comprehensive test reports
+- Updated security documentation
+- Enhanced content management guidelines
+- Improved API documentation
 
-The Explore Uganda App is a comprehensive mobile platform designed to enhance the tourism experience in Uganda. It serves three main user groups:
+## Getting Started
 
-### Target Audience
-- **Tourists**: Access detailed information about attractions, accommodations, and activities
-- **Investors**: Explore investment opportunities in Uganda's tourism sector
-- **Service Providers**: Manage business listings and connect with tourists
+### For New Users
+1. Check the [User Guide](User-Guide) for installation and basic usage
+2. Review the [FAQ](FAQ) for common questions
+3. Visit [Support Guide](Support-Guide) if you need assistance
 
-### Key Features
-- Interactive maps and location services
-- Real-time event updates
-- Booking and reservation system
-- Investment opportunity tracking
-- Multi-language support
-- Currency conversion
+### For New Developers
+1. Start with [Technical Documentation](Technical-Documentation)
+2. Review [API & Integrations](API-and-Integrations)
+3. Follow the [Deployment Guide](Deployment-Guide)
 
-## Contributing
-
-Please read our [Contributing Guidelines](Contributing-Guidelines) before making any changes to the documentation.
+### For New Administrators
+1. Begin with [Administrator Guide](Administrator-Guide)
+2. Review [Content Management](Content-Management)
+3. Understand [Security & Permissions](Security-and-Permissions)
 
 ## Support
 
-If you need help:
-- [Technical Support](Support-Guide)
-- [Contact Us](Contact)
-- [Report Issues](Issues)
+Need help? Contact us:
+- Technical Support: tech.support@exploreuganda.app
+- User Support: support@exploreuganda.app
+- Emergency Contact: +256 XXX XXX XXX
 
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details. 
+## Contributing
+We welcome contributions to improve this documentation. Please see our [contribution guidelines](Contributing) for more information. 
